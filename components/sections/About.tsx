@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { TerminalText } from '@/components/ui/TerminalText';
 import { CounterAnim } from '@/components/ui/CounterAnim';
+import InteractiveBlurReveal from '@/components/ui/InteractiveBlurReveal';
 import { slideLeft, slideRight } from '@/lib/animations';
 import { PERSONAL } from '@/lib/constants';
 
@@ -89,6 +90,30 @@ export function About() {
             className="lg:col-span-2 space-y-4 order-1 lg:order-2"
           >
             <TerminalText />
+
+            {/* Interactive WebGL Blur Reveal Card */}
+            <div className="relative w-full h-[180px] sm:h-[200px] rounded-xl overflow-hidden border border-[var(--border-card)] shadow-xl group">
+              <InteractiveBlurReveal
+                baseTextureSrc="/images/og-image.jpg"
+                mouseRadius={0.22}
+                blurStrength={14.0}
+                vignetteStrength={0.5}
+                grainOpacity={0.06}
+              >
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent p-4 flex flex-col justify-end pointer-events-none">
+                  <span className="text-[10px] uppercase tracking-widest font-mono text-[var(--accent-cyan)] font-semibold flex items-center gap-1.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-cyan)] animate-pulse" />
+                    Interactive WebGL Canvas
+                  </span>
+                  <h4 className="text-sm font-syne font-bold text-white mt-0.5">
+                    Neural Vision Shader
+                  </h4>
+                  <p className="text-[11px] font-outfit text-gray-300">
+                    Hover cursor across the frosted glass to reveal underlying imagery
+                  </p>
+                </div>
+              </InteractiveBlurReveal>
+            </div>
 
             {/* Interest chips */}
             <div className="flex flex-wrap gap-2 mt-4">

@@ -27,7 +27,7 @@ export function GitHubStats() {
   const { ref, inView } = useInView({ triggerOnce: true, threshold: 0.1 });
 
   useEffect(() => {
-    fetch('/api/github')
+    fetch('/api/github', { cache: 'no-store' })
       .then((r) => r.json())
       .then((data) => { setStats(isValidStats(data) ? data : null); setLoading(false); })
       .catch(() => setLoading(false));
@@ -134,7 +134,7 @@ export function GitHubStats() {
           <div className="rounded-2xl overflow-hidden w-full" style={{ border: '1px solid var(--border-card)' }}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="https://github-readme-streak-stats.herokuapp.com/?user=ansh10tripathi&theme=dark&background=0D0D1A&border=1a1a3e&ring=00F5FF&fire=7C3AED&currStreakLabel=00F5FF"
+              src={`https://github-readme-streak-stats.herokuapp.com/?user=ansh10tripathi&theme=dark&background=0D0D1A&border=1a1a3e&ring=00F5FF&fire=7C3AED&currStreakLabel=00F5FF&t=${Math.floor(Date.now() / 3600000)}`}
               alt="GitHub contribution streak statistics for Ansh Tripathi"
               className="w-full h-auto streak-img"
               loading="lazy"
