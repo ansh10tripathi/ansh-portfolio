@@ -10,8 +10,8 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const { name, email, subject, message } = body;
 
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    if (typeof name !== 'string' || !name.trim() || typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof message !== 'string' || message.trim().length < 10) {
+      return NextResponse.json({ error: 'Invalid contact details' }, { status: 400 });
     }
 
     // EmailJS server-side API
@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
     const templateId = process.env.EMAILJS_TEMPLATE_ID;
     const privateKey = process.env.EMAILJS_PRIVATE_KEY;
 
-    if (serviceId && templateId && privateKey) {
+    if (serviceId && templateId && privateKey && process.env.EMAILJS_PUBLIC_KEY) {
       const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -39,22 +39,14 @@ export async function POST(req: NextRequest) {
       });
 
       if (!res.ok) {
-        const errorText = await res.text();
-        console.error('EmailJS Error:', errorText);
-
-        throw new Error(errorText);
+        return NextResponse.json({ error: 'Delivery failed' }, { status: 502 });
       }
+    } else {
+      return NextResponse.json({ error: 'Email unavailable' }, { status: 503 });
     }
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    console.error(error);
-
-    return NextResponse.json(
-      {
-        error: error.message || 'Failed to send message',
-      },
-      { status: 500 }
-    );
+  } catch {
+    return NextResponse.json({ error: 'Failed to send message' }, { status: 500 });
   }
 }

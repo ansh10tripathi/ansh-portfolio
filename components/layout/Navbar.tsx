@@ -1,22 +1,33 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Download } from 'lucide-react';
 import { ThemeToggle } from './ThemeToggle';
-import { NAV_ITEMS, PERSONAL } from '@/lib/constants';
-import { MagneticButton } from '@/components/ui/MagneticButton';
+import { NAV_ITEMS } from '@/lib/constants';
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [mobileOpen, setMobileOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 80);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+    if (!mobileOpen) return;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const close = () => setMobileOpen(false);
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        close();
+        trigger.current?.focus();
+      }
+    };
+    desktop.addEventListener('change', close);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [mobileOpen]);
 
   useEffect(() => {
     const ids = NAV_ITEMS.map((item) => item.href.replace('#', ''));
@@ -29,7 +40,7 @@ export function Navbar() {
   }, []);
 
   const scrollTo = (href: string) => {
-    document.getElementById(href.replace('#', ''))?.scrollIntoView({ behavior: 'smooth' });
+    document.getElementById(href.replace('#', ''))?.scrollIntoView({ behavior: 'auto' });
     setMobileOpen(false);
   };
 
@@ -39,39 +50,25 @@ export function Navbar() {
         initial={{ y: -100, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.6, ease: 'easeOut' }}
-        style={scrolled ? {
-          background: 'var(--bg-nav)',
-          backdropFilter: 'blur(20px)',
-          WebkitBackdropFilter: 'blur(20px)',
-          borderBottom: '1px solid var(--border-subtle)',
-        } : { background: 'transparent' }}
-        className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
+        className="site-nav fixed top-0 left-0 right-0 z-50"
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-14 sm:h-16">
             {/* Logo */}
             <button onClick={() => scrollTo('#hero')} className="relative group" aria-label="Scroll to top">
-              <motion.div
-                className="w-10 h-10 rounded-xl flex items-center justify-center font-syne font-bold text-lg"
-                style={{
-                  background: 'linear-gradient(135deg, rgba(0,245,255,0.15), rgba(124,58,237,0.15))',
-                  border: '1px solid var(--border-accent)',
-                }}
-                whileHover={{ rotate: 5, scale: 1.05 }}
-              >
-                <span className="gradient-text">AT</span>
-              </motion.div>
+              <span className="at-mark" aria-hidden="true" />
             </button>
 
             {/* Desktop Nav */}
-            <div className="hidden md:flex items-center gap-1">
+            <div className="hidden lg:flex items-center gap-1">
               {NAV_ITEMS.map((item) => {
                 const isActive = activeSection === item.href.replace('#', '');
                 return (
-                  <button
+                  <a
                     key={item.href}
-                    onClick={() => scrollTo(item.href)}
-                    className="nav-link relative px-4 py-2 text-sm font-outfit font-medium transition-colors duration-200"
+                    href={item.href}
+                    aria-current={isActive ? 'location' : undefined}
+                    className="nav-link relative px-3 py-2 text-sm font-outfit font-medium transition-colors duration-200"
                     style={{ color: isActive ? 'var(--accent-cyan)' : 'var(--text-secondary)' }}
                   >
                     {item.label}
@@ -79,7 +76,7 @@ export function Navbar() {
                       className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full transition-opacity duration-300"
                       style={{ background: 'var(--accent-cyan)', opacity: isActive ? 1 : 0 }}
                     />
-                  </button>
+                  </a>
                 );
               })}
             </div>
@@ -87,25 +84,26 @@ export function Navbar() {
             {/* Right Actions */}
             <div className="flex items-center gap-2 sm:gap-3">
               <ThemeToggle />
-              <MagneticButton className="hidden sm:inline-flex" data-cursor="download">
-                <a
-                  href="/resume/Ansh_Tripathi_Resume.pdf"
-                  download
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-outfit font-medium transition-[box-shadow] duration-300"
-                  style={{
-                    background: 'var(--grad-btn-primary)',
-                    color: 'var(--text-inverse)',
-                  }}
-                  onMouseEnter={e => (e.currentTarget.style.boxShadow = 'var(--glow-btn)')}
-                  onMouseLeave={e => (e.currentTarget.style.boxShadow = 'none')}
-                >
-                  <Download size={14} />
-                  Download CV
-                </a>
-              </MagneticButton>
+              <a
+                href="/resume/Ansh_Tripathi_Resume.pdf"
+                download
+                className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-outfit font-medium transition-[box-shadow] duration-300"
+                style={{
+                  background: 'var(--grad-btn-primary)',
+                  color: 'var(--text-inverse)',
+                }}
+                onMouseEnter={e => (e.currentTarget.style.boxShadow = 'var(--glow-btn)')}
+                onMouseLeave={e => (e.currentTarget.style.boxShadow = 'none')}
+              >
+                <Download size={14} />
+                Download Resume
+              </a>
 
               <button
-                className="md:hidden w-8 h-8 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg"
+                ref={trigger}
+                aria-expanded={mobileOpen}
+                aria-controls={mobileOpen ? 'mobile-navigation' : undefined}
+                className="lg:hidden w-11 h-11 flex items-center justify-center rounded-lg"
                 style={{ border: '1px solid var(--border-subtle)', background: 'var(--bg-glass)', color: 'var(--text-primary)' }}
                 onClick={() => setMobileOpen(!mobileOpen)}
                 aria-label="Toggle menu"
@@ -120,26 +118,30 @@ export function Navbar() {
       {/* Mobile Menu */}
       <AnimatePresence>
         {mobileOpen && (
-          <motion.div
+          <motion.nav
+            id="mobile-navigation"
+            aria-label="Mobile"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 md:hidden"
+            className="fixed inset-0 z-40 overflow-y-auto overscroll-contain lg:hidden"
             style={{ background: 'var(--bg-nav)', backdropFilter: 'blur(20px)' }}
           >
-            <div className="flex flex-col items-center justify-center h-full gap-5 px-6">
+            <div className="flex flex-col items-center justify-start min-h-full gap-4 px-6 pt-20 pb-8">
               {NAV_ITEMS.map((item, i) => (
-                <motion.button
+                <motion.a
                   key={item.href}
+                  href={item.href}
+                  aria-current={activeSection === item.href.slice(1) ? 'location' : undefined}
                   initial={{ opacity: 0, x: -40 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: i * 0.07 }}
-                  onClick={() => scrollTo(item.href)}
+                  onClick={() => setMobileOpen(false)}
                   className="text-2xl sm:text-3xl font-syne font-bold transition-colors duration-200"
                   style={{ color: activeSection === item.href.replace('#', '') ? 'var(--accent-cyan)' : 'var(--text-primary)' }}
                 >
                   {item.label}
-                </motion.button>
+                </motion.a>
               ))}
               <motion.a
                 initial={{ opacity: 0, y: 20 }}
@@ -155,10 +157,10 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
               >
                 <Download size={15} />
-                Download CV
+                Download Resume
               </motion.a>
             </div>
-          </motion.div>
+          </motion.nav>
         )}
       </AnimatePresence>
     </>

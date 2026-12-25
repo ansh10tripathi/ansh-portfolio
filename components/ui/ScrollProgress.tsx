@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { motion, useScroll, useTransform, useMotionValue } from 'framer-motion';
+import { motion, useScroll, useTransform } from 'framer-motion';
 
 /** Gradient scroll progress bar fixed at top of viewport */
 export function ScrollProgress() {
@@ -24,12 +24,12 @@ export function ScrollProgress() {
         top: 0,
         left: 0,
         height: '3px',
-        background: 'linear-gradient(90deg, #00F5FF 0%, #7C3AED 50%, #4F46E5 100%)',
+        background: 'var(--grad-accent)',
         transformOrigin: 'left',
         zIndex: 9998,
         opacity: visible ? 1 : 0,
         transition: 'opacity 0.3s ease, box-shadow 0.3s ease',
-        boxShadow: atBottom ? '0 0 8px #00F5FF' : 'none',
+        boxShadow: atBottom ? '0 0 8px var(--accent-cyan)' : 'none',
       }}
     />
   );

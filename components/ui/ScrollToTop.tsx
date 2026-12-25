@@ -17,7 +17,7 @@ export function ScrollToTop() {
   return (
     <AnimatePresence>
       {visible && (
-        <MagneticButton className="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-[9000]">
+        <MagneticButton className="fixed bottom-24 right-6 sm:bottom-28 sm:right-9 z-[9000]">
           <motion.button
             aria-label="Scroll to top"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
@@ -25,21 +25,19 @@ export function ScrollToTop() {
             animate={{
               opacity: 1,
               scale: 1,
-              boxShadow: ['0 0 0 0 rgba(0,245,255,0.4)', '0 0 0 12px rgba(0,245,255,0)', '0 0 0 0 rgba(0,245,255,0.4)'],
             }}
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{
               opacity: { duration: 0.25 },
               scale:   { duration: 0.25 },
-              boxShadow: { duration: 2, repeat: Infinity, ease: 'easeInOut' },
             }}
-            whileHover={{ scale: 1.1, boxShadow: '0 0 20px rgba(0,245,255,0.6)' }}
+            whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
             style={{
               width: 48,
               height: 48,
               borderRadius: '50%',
-              background: 'linear-gradient(135deg, #00F5FF, #7C3AED)',
+              background: 'var(--accent-cyan)',
               border: 'none',
               cursor: 'pointer',
               display: 'flex',
@@ -47,7 +45,7 @@ export function ScrollToTop() {
               justifyContent: 'center',
             }}
           >
-            <ChevronUp size={20} color="#fff" strokeWidth={2.5} />
+            <ChevronUp size={20} color="var(--text-inverse)" strokeWidth={2.5} />
           </motion.button>
         </MagneticButton>
       )}

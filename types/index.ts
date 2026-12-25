@@ -51,31 +51,13 @@ export interface Activity {
   type: string;
 }
 
-export interface GitHubRepo {
-  id: number;
-  name: string;
-  description: string | null;
-  html_url: string;
-  stargazers_count: number;
-  forks_count: number;
-  language: string | null;
-  topics: string[];
-  updated_at: string;
-}
-
-export interface GitHubUser {
-  login: string;
-  public_repos: number;
-  followers: number;
-  following: number;
-  avatar_url: string;
-}
-
 export interface GitHubStats {
-  user: GitHubUser;
-  repos: GitHubRepo[];
-  totalStars: number;
-  totalForks: number;
+  publicRepos:number;
+  starred:number;
+  followers:number;
+  following:number;
+  calendar:{date:string; level:number; count:number}[];
+  repos:{name:string; description:string; html_url:string; language?:string; stargazers_count:number; forks_count:number}[];
 }
 
 export interface ContactFormData {

@@ -5,23 +5,27 @@ export const PERSONAL = {
   tagline: 'AI/ML Engineer · Full Stack Developer · Problem Solver',
   description: `B.Tech CSE (AI/ML) student at Lovely Professional University, building at the intersection of machine learning, real-time systems, and modern web. Passionate about translating complex algorithms into production-grade software.`,
   email: 'ansh10tripathi@gmail.com',
-  phone: '+91-8081314040',
   github: 'https://github.com/ansh10tripathi',
   linkedin: 'https://linkedin.com/in/ansh-tripathi10',
   university: 'Lovely Professional University',
   degree: 'B.Tech – CSE (AI/ML Specialization)',
-  cgpa: '7.4',
+  cgpa: '7.73',
   scholarship: 'LPUNEST Category 1 — 30% Tuition Waiver',
 };
 
 export const NAV_ITEMS: NavItem[] = [
   { label: 'Home', href: '#hero' },
+  { label: 'Projects', href: '#projects' },
   { label: 'About', href: '#about' },
   { label: 'Skills', href: '#skills' },
-  { label: 'Projects', href: '#projects' },
   { label: 'GitHub', href: '#github' },
   { label: 'Contact', href: '#contact' },
 ];
+
+export const FEATURED_REPOS = {
+  smartspend: '',
+  researchmate: 'https://github.com/ansh10tripathi/researchmate',
+};
 
 export const PROJECTS: Project[] = [
   {
@@ -303,12 +307,7 @@ export const TIMELINE_ENTRIES: TimelineEntry[] = [
   },
 ];
 
-export const GITHUB_FALLBACK = {
-  publicRepos: 10,
-  followers: 5,
-  totalStars: 12,
-  totalForks: 3,
-};
+
 
 export const LANGUAGE_COLORS: Record<string, string> = {
   Python: '#3572A5',

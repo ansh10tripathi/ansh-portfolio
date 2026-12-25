@@ -53,7 +53,7 @@ export function Resume() {
                 }}
               >
                 <Download size={18} />
-                Download CV
+                Download Resume
               </a>
             </MagneticButton>
 

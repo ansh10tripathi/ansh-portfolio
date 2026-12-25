@@ -253,6 +253,8 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) — hot reload is enabled automatically.
 
+Use `npm run dev` in VS Code to start the guarded launcher. It checks both loopback addresses and allows one development server per checkout. If a server is already running, reuse the URL in the first terminal. To restart, press Ctrl+C there and wait for it to exit. Running `next dev` directly bypasses the guard.
+
 ### 5. Production Build
 
 ```bash
@@ -324,3 +326,29 @@ Built with 💙 by **Ansh Tripathi** · 2026
 *If this project helped or inspired you, consider giving it a ⭐*
 
 </div>
+
+## ANXO portfolio chat
+
+For local inference only, set `ANXO_SYSTEM_PROMPT` in .env.local. Use an instruction for a numbered passage selector. Keep credentials out of it. Never use a NEXT_PUBLIC_ prefix for private settings. Run `node scripts/test-anxo-privacy.cjs` after changes.
+
+ANXO answers from curated resume facts in `lib/resume.ts` and the portfolio data in `lib/assistant.ts` and `lib/constants.ts`. Update these when replacing the resume PDF. Clear matches use reviewed answers directly. For ambiguous matches the AI may choose a numbered passage. The app never displays free-form model output. Run `node scripts/test-anxo.cjs` to check retrieval and evidence selection. The chat keeps up to 20 turns in browser memory and only sends ambiguous queries to the server, including the current question and up to two prior questions.
+
+### Local generation on Windows x64
+
+The current workspace has a local installation. To reproduce it on another machine with Node 24, run from the repository root in PowerShell.
+
+```powershell
+npm.cmd install --prefix .anxo --omit=optional --ignore-scripts node-llama-cpp@3.22.4 @node-llama-cpp/win-x64@3.22.4
+curl.exe --fail --location --output .anxo/qwen.gguf https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF/resolve/main/qwen2.5-1.5b-instruct-q4_k_m.gguf
+Get-FileHash .anxo/qwen.gguf
+```
+
+Check the SHA-256 digest against `6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e` and set `ANXO_LOCAL=1` in .env.local. Restart Next.js. The CPU worker starts on demand, processes one request at a time and exits after three idle minutes. Model files and native dependencies stay in the ignored .anxo directory.
+
+### Vercel
+
+ANXO works in portfolio search mode without credentials. To enable AI ranking, enable Vercel AI Gateway and project OIDC, set ANXO_GATEWAY_MODEL to a supported non-reasoning chat model ID in provider/model format, and redeploy. The server requests a short-lived token for the fixed Vercel AI Gateway endpoint. Check usage limits and pricing before enabling it. See [Gateway authentication](https://vercel.com/docs/ai-gateway/authentication-and-byok).
+
+Leave ANXO_SYSTEM_PROMPT and ANXO_LOCAL off Vercel. Hosted ranking sends only a public selection task, approved passage text and matching vocabulary terms. The browser can display only reviewed replies. On provider failure the widget falls back to portfolio search. The route limits requests per instance, so configure provider spending limits separately.
+
+For an alternative trusted OpenAI-compatible endpoint, leave ANXO_GATEWAY_MODEL unset. Configure CHAT_API_URL as its full HTTPS chat completions URL, CHAT_MODEL as its model ID and CHAT_API_KEY as a sensitive server variable. Redeploy after configuration changes.

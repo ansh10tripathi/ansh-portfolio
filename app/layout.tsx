@@ -2,41 +2,39 @@ import type { Metadata } from 'next';
 import { Syne, DM_Sans, JetBrains_Mono, Outfit } from 'next/font/google';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
 import { MotionProvider } from '@/components/providers/MotionProvider';
-import { ClientShell } from '@/components/providers/ClientShell';
-import { CursorTrail } from '@/components/ui/CursorTrail';
+
+
+import { LoadingScreen } from '@/components/ui/LoadingScreen';
 import { ScrollProgress } from '@/components/ui/ScrollProgress';
-import { ScrollToTop } from '@/components/ui/ScrollToTop';
 import './globals.css';
+import './portfolio.css';
 
 const syne = Syne({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
   variable: '--font-syne',
   display: 'swap',
 });
 
 const dmSans = DM_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '500'],
   variable: '--font-dm-sans',
   display: 'swap',
 });
 
 const jetbrains = JetBrains_Mono({
   subsets: ['latin'],
-  weight: ['400', '500'],
   variable: '--font-jetbrains',
   display: 'swap',
 });
 
 const outfit = Outfit({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
   variable: '--font-outfit',
   display: 'swap',
 });
 
-const BASE_URL = 'https://ansh-portfolio-mocha-two.vercel.app';
+const BASE_URL = process.env.NEXT_PUBLIC_SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'https://ansh-portfolio-mocha-two.vercel.app');
 
 const TITLE = 'Ansh Tripathi — AI/ML Engineer & Full Stack Developer | LPU';
 const DESCRIPTION =
@@ -57,12 +55,12 @@ export const metadata: Metadata = {
     canonical: BASE_URL,
   },
   icons: {
-    icon: '/images/Logo.png',
+    icon: '/images/at-mark.svg',
     apple: '/images/Logo.png',
-    shortcut: '/images/Logo.png',
+    shortcut: '/images/at-mark.svg',
   },
   other: {
-    'theme-color': '#050508',
+    'theme-color': '#080d12',
     'color-scheme': 'dark light',
     'msapplication-TileColor': '#050508',
   },
@@ -75,7 +73,7 @@ export const metadata: Metadata = {
     description: DESCRIPTION,
     images: [
       {
-        url: '/images/og-image.jpg',
+        url: '/images/portfolio-share.jpg',
         width: 1200,
         height: 630,
         alt: 'Ansh Tripathi — AI/ML Engineer & Full Stack Developer | LPU',
@@ -87,7 +85,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: TITLE,
     description: DESCRIPTION,
-    images: ['/images/og-image.jpg'],
+    images: ['/images/portfolio-share.jpg'],
   },
   robots: {
     index: true,
@@ -107,7 +105,7 @@ const jsonLd = {
     'https://github.com/ansh10tripathi',
     'https://linkedin.com/in/ansh-tripathi10',
   ],
-  alumniOf: {
+  affiliation: {
     '@type': 'CollegeOrUniversity',
     name: 'Lovely Professional University',
   },
@@ -126,8 +124,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       className={`${syne.variable} ${dmSans.variable} ${jetbrains.variable} ${outfit.variable}`}
     >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
@@ -140,10 +136,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <a href="#main-content" className="skip-link">
               Skip to main content
             </a>
+            <LoadingScreen />
             <ScrollProgress />
-            <ScrollToTop />
-            <CursorTrail />
-            <ClientShell>{children}</ClientShell>
+
+            {children}
           </MotionProvider>
         </ThemeProvider>
       </body>
