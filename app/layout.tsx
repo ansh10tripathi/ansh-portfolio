@@ -60,8 +60,8 @@ export const metadata: Metadata = {
     shortcut: '/images/at-mark.svg',
   },
   other: {
-    'theme-color': '#080d12',
-    'color-scheme': 'dark light',
+    'theme-color': '#f7fafc',
+    'color-scheme': 'light dark',
     'msapplication-TileColor': '#050508',
   },
   openGraph: {
@@ -120,6 +120,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
+      data-theme="light"
       suppressHydrationWarning
       className={`${syne.variable} ${dmSans.variable} ${jetbrains.variable} ${outfit.variable}`}
     >
